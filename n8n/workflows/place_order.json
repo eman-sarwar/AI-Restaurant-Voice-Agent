@@ -1,0 +1,371 @@
+{
+  "name": "place_order",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "try {\n  let input = $items('When Executed by Another Workflow')[0].json || {};\n  if (input.query) {\n    if (typeof input.query === 'string') {\n      try { input = JSON.parse(input.query); } catch (e) {}\n    } else if (typeof input.query === 'object') {\n      input = input.query;\n    }\n  }\n\n  if (!input.customer_ref || !input.items_json || input.total === undefined) {\n    throw new Error(\"Missing required fields: customer_ref, items_json, or total.\");\n  }\n  const orderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);\n  const timestamp = new Date().toISOString();\n  \n  return [{ json: {\n    order_id: orderId,\n    timestamp,\n    channel: input.channel || 'voice_en',\n    customer_ref: input.customer_ref,\n    items_json: typeof input.items_json === 'string' ? input.items_json : JSON.stringify(input.items_json),\n    total: input.total,\n    status: 'confirmed'\n  } }];\n} catch (err) {\n  return [{ json: { isError: true, error: \"invalid_payload\", message: err.message } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        272
+      ],
+      "id": "c377fcff-49c7-41fc-b752-afa6532c7f54",
+      "name": "Prepare Order Data"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY",
+          "mode": "list",
+          "cachedResultName": "Restaurant_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2097586812,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit#gid=2097586812"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ $json.order_id }}",
+            "items_json": "={{ $json.items_json }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_phone",
+              "displayName": "customer_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "items_json",
+              "displayName": "items_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tax",
+              "displayName": "tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "order_status",
+              "displayName": "order_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "payment_status",
+              "displayName": "payment_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "payment_link",
+              "displayName": "payment_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -16,
+        144
+      ],
+      "id": "0df10a5b-91ac-4408-903c-a80ac7dd7618",
+      "name": "Append to Orders Tab",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T1Jyk4KY4mbjaiwB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY",
+          "mode": "list",
+          "cachedResultName": "Restaurant_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1728143225,
+          "mode": "list",
+          "cachedResultName": "KitchenQueue",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit#gid=1728143225"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ $json.order_id }}",
+            "status": "queued"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "queue_id",
+              "displayName": "queue_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "entered_queue_at",
+              "displayName": "entered_queue_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "item_summary",
+              "displayName": "item_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estimated_prep_mins",
+              "displayName": "estimated_prep_mins",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        192,
+        304
+      ],
+      "id": "00ace832-3294-4172-997a-0c97a3afa54d",
+      "name": "Append to KitchenQueue Tab",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T1Jyk4KY4mbjaiwB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const orderData = $items('Prepare Order Data')[0].json;\nreturn [{ json: {\n  isError: false,\n  order_id: orderData.order_id,\n  status: \"SUCCESS\",\n  message: `Order ${orderData.order_id} logged to Orders and KitchenQueue.`\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        368,
+        144
+      ],
+      "id": "6bdf486e-37b0-4318-9700-181c0ba2f87e",
+      "name": "Format Success Response"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -432,
+        144
+      ],
+      "id": "bd55473c-c8af-4b9f-ad76-d1d82246c245",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Prepare Order Data": {
+      "main": [
+        [
+          {
+            "node": "Append to Orders Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Orders Tab": {
+      "main": [
+        [
+          {
+            "node": "Append to KitchenQueue Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to KitchenQueue Tab": {
+      "main": [
+        [
+          {
+            "node": "Format Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Prepare Order Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a6f15fc8-1492-4df0-9567-2ccda3a7a118",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f628c99fcb1a71a4b9a9f5454800383ed4b5c26785524e9d2e857842f9c0fc0"
+  },
+  "id": "WEWuHVPFCM5DVeQ9",
+  "tags": []
+}

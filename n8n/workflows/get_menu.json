@@ -1,0 +1,101 @@
+{
+  "name": "get_menu",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY",
+          "mode": "list",
+          "cachedResultName": "Restaurant_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 100723562,
+          "mode": "list",
+          "cachedResultName": "Menu",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit#gid=100723562"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        304,
+        240
+      ],
+      "id": "07dcae45-5b04-4313-992a-5d986859009f",
+      "name": "Read Menu Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T1Jyk4KY4mbjaiwB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "try {\n  const input = $items('When Executed by Another Workflow')[0].json || {};\n  const language = input.language === 'ur' ? 'ur' : 'en';\n  const categoryFilter = input.category ? input.category.toLowerCase().trim() : null;\n  \n  const rows = $items('Read Menu Sheet');\n  if (!rows || rows.length === 0) {\n    return [{ json: { isError: true, error: \"sheets_read_failed\", message: \"Menu tab is empty or unreadable.\" } }];\n  }\n\n  const rawRows = rows.map(item => item.json);\n\n  const items = rawRows\n    .filter(row => {\n      // Flexible availability check (supports available, is_active, or default to TRUE if empty)\n      const avail = row.available !== undefined ? row.available : row.is_active;\n      if (avail === undefined || avail === null || String(avail).trim() === '') return true;\n      const strVal = String(avail).toUpperCase().trim();\n      return strVal === 'TRUE' || strVal === '1' || strVal === 'YES';\n    })\n    .map(row => ({\n      item_id: String(row.item_id || row['Item ID'] || row.id || ''),\n      category: String(row.category || row.Category || ''),\n      name: language === 'ur' && row.name_ur ? String(row.name_ur) : String(row.name_en || row.name || row.Name || ''),\n      price: parseFloat(row.price || row.base_price || row.Price) || 0,\n      description: String(row.description || row.Description || '')\n    }))\n    .filter(item => !categoryFilter || item.category.toLowerCase().includes(categoryFilter));\n\n  return [{ json: { isError: false, language, count: items.length, items, raw_count: rawRows.length } }];\n} catch (err) {\n  return [{ json: { isError: true, error: \"get_menu_exception\", message: err.message } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        240
+      ],
+      "id": "09929858-55ac-4a12-9a93-84470bcc217b",
+      "name": "Filter Available Menu"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        240
+      ],
+      "id": "0907dace-0bb6-47d1-95d2-a1449eb01196",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Read Menu Sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter Available Menu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Read Menu Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7abcf448-0bfb-47de-a381-f6e7eb32950c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f628c99fcb1a71a4b9a9f5454800383ed4b5c26785524e9d2e857842f9c0fc0"
+  },
+  "id": "IbP9iior4MP9tK6K",
+  "tags": []
+}

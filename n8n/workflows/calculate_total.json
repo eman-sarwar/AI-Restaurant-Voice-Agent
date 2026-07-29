@@ -1,0 +1,161 @@
+{
+  "name": "calculate_total",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY",
+          "mode": "list",
+          "cachedResultName": "Restaurant_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 100723562,
+          "mode": "list",
+          "cachedResultName": "Menu",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit#gid=100723562"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        656,
+        176
+      ],
+      "id": "9a44c6a0-e442-4249-84f1-8ef7d5e9ce1f",
+      "name": "Read Menu Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T1Jyk4KY4mbjaiwB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY",
+          "mode": "list",
+          "cachedResultName": "Restaurant_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2105853785,
+          "mode": "list",
+          "cachedResultName": "Config",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit#gid=2105853785"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        656,
+        416
+      ],
+      "id": "abdddb5f-0784-43ee-b1f2-c8ad83712df3",
+      "name": "Read Config Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T1Jyk4KY4mbjaiwB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "try {\n  let input = $items('When Executed by Another Workflow')[0].json || {};\n  \n  if (input.query && typeof input.query === 'object') {\n    input = input.query;\n  }\n\n  let rawStr = input.items_json || input.items;\n  \n  if (typeof rawStr === 'object') {\n    rawStr = JSON.stringify(rawStr);\n  }\n\n  if (!rawStr || typeof rawStr !== 'string') {\n    return [{ json: { isError: true, error: \"invalid_input\", message: \"Order items JSON string is required.\", debug_received: input } }];\n  }\n\n  // Clean and parse JSON string\n  let cleaned = rawStr.trim();\n  if (cleaned.startsWith('=')) {\n    cleaned = cleaned.substring(1).trim();\n  }\n  \n  const inputItems = JSON.parse(cleaned);\n\n  if (!Array.isArray(inputItems) || inputItems.length === 0) {\n    return [{ json: { isError: true, error: \"invalid_input\", message: \"Parsed items is not a non-empty array.\" } }];\n  }\n\n  // Build menu map from Native Sheet Read\n  const menuRows = $items('Read Menu Sheet');\n  const menuMap = {};\n  menuRows.forEach(r => {\n    const d = r.json;\n    const id = String(d.item_id || d['Item ID'] || d.id || '');\n    if (id) {\n      menuMap[id] = {\n        name: String(d.name_en || d.name || d.Name || ''),\n        price: parseFloat(d.price || d.base_price || d.Price) || 0,\n        available: String(d.available !== undefined ? d.available : (d.is_active !== undefined ? d.is_active : true)).toUpperCase().trim() !== 'FALSE'\n      };\n    }\n  });\n\n  let currency = 'PKR';\n  try {\n    const configRows = $items('Read Config Sheet');\n    if (configRows && configRows.length > 0) {\n      currency = configRows[0].json.currency || 'PKR';\n    }\n  } catch (e) {}\n\n  let subtotal = 0;\n  const lineItems = [];\n  for (const item of inputItems) {\n    const id = String(item.item_id || item.id || '');\n    const menuData = menuMap[id];\n    if (!menuData) {\n      return [{ json: { isError: true, error: \"unknown_item\", message: `Item ID '${id}' not found in menu.` } }];\n    }\n    if (!menuData.available) {\n      return [{ json: { isError: true, error: \"item_86d\", message: `Item '${menuData.name}' is currently unavailable.` } }];\n    }\n    const qty = parseInt(item.qty || item.quantity) || 1;\n    const lineTotal = menuData.price * qty;\n    subtotal += lineTotal;\n    lineItems.push({ item_id: id, name: menuData.name, qty, unit_price: menuData.price, line_total: lineTotal });\n  }\n\n  return [{ json: { isError: false, currency, subtotal, total: subtotal, line_items: lineItems } }];\n} catch (err) {\n  return [{ json: { isError: true, error: \"calculate_total_exception\", message: err.message } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        336
+      ],
+      "id": "06c73142-efbf-4c20-b6fa-3a9410b1598e",
+      "name": "Compute Authoritative Total"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        288
+      ],
+      "id": "013456ec-bcff-43c0-86df-46d2431e36ce",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "items": null
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Read Menu Sheet": {
+      "main": [
+        [
+          {
+            "node": "Compute Authoritative Total",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Config Sheet": {
+      "main": [
+        [
+          {
+            "node": "Compute Authoritative Total",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Read Menu Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Config Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f0fac455-2766-4572-9f4c-b463d843af5a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f628c99fcb1a71a4b9a9f5454800383ed4b5c26785524e9d2e857842f9c0fc0"
+  },
+  "id": "7oS190LFoFnHsR5I",
+  "tags": []
+}

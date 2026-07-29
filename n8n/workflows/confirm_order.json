@@ -1,0 +1,56 @@
+{
+  "name": "confirm_order",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "try {\n  let input = $items('When Executed by Another Workflow')[0].json || {};\n  if (input.query) {\n    if (typeof input.query === 'string') {\n      try { input = JSON.parse(input.query); } catch (e) {}\n    } else if (typeof input.query === 'object') {\n      input = input.query;\n    }\n  }\n\n  const summary = input.items_summary ? String(input.items_summary).trim() : null;\n  const total = input.total !== undefined ? input.total : null;\n  const currency = input.currency || 'PKR';\n\n  if (!summary || total === null || total < 0) {\n    return [{ json: { isError: true, error: \"invalid_order_data\", message: \"Missing items_summary or total amount.\" } }];\n  }\n\n  const confirmationText = `I have down: ${summary}. The total comes to ${currency} ${total}. Shall I go ahead and place this order for you?`;\n  return [{ json: { isError: false, confirmation_text: confirmationText, ready_to_commit: true } }];\n} catch (err) {\n  return [{ json: { isError: true, error: \"confirm_order_exception\", message: err.message } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        32
+      ],
+      "id": "a1de8835-6aeb-4140-9c9c-4e0ff79c86cd",
+      "name": "Format Confirmation Message"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -112,
+        32
+      ],
+      "id": "c9c1cfc6-6941-4657-9bf1-a041835d6c92",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Format Confirmation Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5b5d63a1-e2f3-47fd-9ac5-89ffab95ae1b",
+  "meta": {
+    "instanceId": "0f628c99fcb1a71a4b9a9f5454800383ed4b5c26785524e9d2e857842f9c0fc0"
+  },
+  "id": "dppooEKmTev3IHfw",
+  "tags": []
+}

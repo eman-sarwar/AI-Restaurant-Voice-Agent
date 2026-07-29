@@ -1,0 +1,273 @@
+{
+  "name": "restaurant-mcp-server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "66dbbb5a-9561-4185-9189-516b193cba03"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 1,
+      "position": [
+        3120,
+        1984
+      ],
+      "id": "a75a354c-5f55-4903-9cdc-7e5366f1f7ad",
+      "name": "MCP Server Trigger",
+      "webhookId": "66dbbb5a-9561-4185-9189-516b193cba03"
+    },
+    {
+      "parameters": {
+        "description": "Fetch available menu items from Google Sheets filtered by available=TRUE and optional category/language.",
+        "workflowId": {
+          "__rl": true,
+          "value": "IbP9iior4MP9tK6K",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/IbP9iior4MP9tK6K",
+          "cachedResultName": "get_menu"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "language": "={{ $fromAI('language', 'Language code en or ur', 'string', 'en') }}",
+            "category": "={{ $fromAI('category', 'Menu category filter e.g. Burgers', 'string', '') }}"
+          },
+          "matchingColumns": [
+            "language",
+            "category"
+          ],
+          "schema": [
+            {
+              "id": "language",
+              "displayName": "language",
+              "type": "string",
+              "required": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "type": "string",
+              "required": false
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        3040,
+        2176
+      ],
+      "id": "cb146015-bd44-4c11-89c9-4a1279f43ddb",
+      "name": "get_menu"
+    },
+    {
+      "parameters": {
+        "description": "Calculates order subtotal and total by looking up authoritative item prices from the Menu sheet.",
+        "workflowId": {
+          "__rl": true,
+          "value": "7oS190LFoFnHsR5I",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/7oS190LFoFnHsR5I",
+          "cachedResultName": "calculate_total"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "items_json": "={{ $fromAI('items_json', 'JSON string array of items e.g. [{\"item_id\":\"BURG-01\",\"qty\":2}]', 'string') }}"
+          },
+          "matchingColumns": [
+            "items_json"
+          ],
+          "schema": [
+            {
+              "id": "items_json",
+              "displayName": "items_json",
+              "type": "string",
+              "required": true
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        3216,
+        2272
+      ],
+      "id": "825ead74-c45c-4078-8b05-16b5e24ab2dd",
+      "name": "calculate_total"
+    },
+    {
+      "parameters": {
+        "description": "Generates a clear confirmation summary string for Sara to repeat back to the caller before committing.",
+        "workflowId": {
+          "__rl": true,
+          "value": "dppooEKmTev3IHfw",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/dppooEKmTev3IHfw",
+          "cachedResultName": "confirm_order"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "items_summary": "={{ $fromAI('items_summary', 'Summary of ordered items', 'string') }}",
+            "total": "={{ $fromAI('total', 'Total order amount', 'string') }}",
+            "currency": "={{ $fromAI('currency', 'Currency code', 'string', 'PKR') }}"
+          },
+          "matchingColumns": [
+            "items_summary",
+            "total",
+            "currency"
+          ],
+          "schema": [
+            {
+              "id": "items_summary",
+              "displayName": "items_summary",
+              "type": "string",
+              "required": true
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "type": "string",
+              "required": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "type": "string",
+              "required": false
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        3392,
+        2336
+      ],
+      "id": "7abc5cb3-63d2-4aa5-a1ab-b362b104b6f6",
+      "name": "confirm_order"
+    },
+    {
+      "parameters": {
+        "description": "Logs confirmed order to Google Sheets Orders and KitchenQueue tabs.",
+        "workflowId": {
+          "__rl": true,
+          "value": "WEWuHVPFCM5DVeQ9",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/WEWuHVPFCM5DVeQ9",
+          "cachedResultName": "place_order"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "channel": "={{ $fromAI('channel', 'Ordering channel', 'string', 'voice_en') }}",
+            "customer_ref": "={{ $fromAI('customer_ref', 'Customer phone number', 'string') }}",
+            "items_json": "={{ $fromAI('items_json', 'JSON string of ordered items', 'string') }}",
+            "total": "={{ $fromAI('total', 'Total order amount', 'string') }}"
+          },
+          "matchingColumns": [
+            "channel",
+            "customer_ref",
+            "items_json",
+            "total"
+          ],
+          "schema": [
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "type": "string",
+              "required": false
+            },
+            {
+              "id": "customer_ref",
+              "displayName": "customer_ref",
+              "type": "string",
+              "required": true
+            },
+            {
+              "id": "items_json",
+              "displayName": "items_json",
+              "type": "string",
+              "required": true
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "type": "string",
+              "required": true
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        3584,
+        2400
+      ],
+      "id": "9df8a340-8587-4da0-9358-35cfc7cac44e",
+      "name": "place_order"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "get_menu": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculate_total": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "confirm_order": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "place_order": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "88819a30-e949-4c90-ba54-21aa2871d006",
+  "meta": {
+    "instanceId": "0f628c99fcb1a71a4b9a9f5454800383ed4b5c26785524e9d2e857842f9c0fc0"
+  },
+  "id": "sMG0I7TLWPQzyAXM",
+  "tags": []
+}
