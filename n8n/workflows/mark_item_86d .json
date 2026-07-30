@@ -1,0 +1,398 @@
+{
+  "name": "mark_item_86d",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "item_id"
+            },
+            {
+              "name": "is_active"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -880,
+        80
+      ],
+      "id": "93248dec-775d-48d3-9275-a8f19473ee89",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY",
+          "mode": "list",
+          "cachedResultName": "Restaurant_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 100723562,
+          "mode": "list",
+          "cachedResultName": "Menu",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit#gid=100723562"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -656,
+        80
+      ],
+      "id": "8a66c392-3f72-4d64-8f5d-5d29bf1c3283",
+      "name": "Read Menu Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hN8VYvZJ6r5NgrPT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "try {\n  let input = $items('When Executed by Another Workflow')[0].json || {};\n  if (input.query && typeof input.query === 'object') input = input.query;\n\n  const targetId = String(input.item_id || input.id || '').trim();\n  const setAvailable = input.is_active !== undefined ? (String(input.is_active).toUpperCase().trim() === 'TRUE' || input.is_active === true) : false;\n\n  if (!targetId) {\n    return [{ json: { isError: true, error: \"missing_item_id\", message: \"item_id is required to mark item 86d.\" } }];\n  }\n\n  const rows = $items('Read Menu Sheet');\n  const match = rows.find(r => String(r.json.item_id).trim() === targetId);\n\n  if (!match) {\n    return [{ json: { isError: true, error: \"item_not_found\", message: `Item ID '${targetId}' was not found in the Menu sheet.` } }];\n  }\n\n  return [{ json: {\n    isError: false,\n    item_id: targetId,\n    name: String(match.json.name_en || match.json.name || targetId),\n    is_active: setAvailable ? 'TRUE' : 'FALSE'\n  } }];\n} catch (err) {\n  return [{ json: { isError: true, error: \"mark_86d_exception\", message: err.message } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        80
+      ],
+      "id": "d307b4ac-279d-414c-9119-d9365b4bc034",
+      "name": "Prepare 86d Update"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-error",
+              "leftValue": "={{ $json.isError }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        80
+      ],
+      "id": "6bda7bb7-c058-44ac-a18a-7d25b76be9bf",
+      "name": "Validation Failed?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY",
+          "mode": "list",
+          "cachedResultName": "Restaurant_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 100723562,
+          "mode": "list",
+          "cachedResultName": "Menu",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit#gid=100723562"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "item_id": "={{ $json.item_id }}",
+            "row_number": 0,
+            "is_active": "={{ $json.is_active }}"
+          },
+          "matchingColumns": [
+            "item_id"
+          ],
+          "schema": [
+            {
+              "id": "item_id",
+              "displayName": "item_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "base_price",
+              "displayName": "base_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "available_modifiers",
+              "displayName": "available_modifiers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "is_active",
+              "displayName": "is_active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1d9b7c9b-f15c-4008-a197-0ebaf81b0a5a",
+      "name": "Update Menu Sheet Availability",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hN8VYvZJ6r5NgrPT",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prep = $items('Prepare 86d Update')[0].json;\nreturn [{ json: {\n  isError: false,\n  item_id: prep.item_id,\n  name: prep.name,\n  is_active: prep.is_active,\n  message: `Item '${prep.name}' (${prep.item_id}) updated to available=${prep.is_active}.`\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "aa0d6d30-f5b0-4d2c-b64b-ca36ab845a69",
+      "name": "Format Success Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst data = items[0].json;\nif (data.isError) return [{ json: data }];\nreturn [{ json: { isError: true, error: \"sheets_update_failed\", message: \"Failed to update availability in Google Sheets.\" } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        272
+      ],
+      "id": "b48f06d9-bdb4-4706-a45a-d46abecc785e",
+      "name": "Format Error Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        96
+      ],
+      "id": "be8c8ee3-4d9b-4bfa-a5df-07375536191d",
+      "name": "Final Response"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": {
+            "item_id": "BEV-01",
+            "available": "FALSE"
+          },
+          "item_id": "BEV-01",
+          "available": "FALSE"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Read Menu Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Menu Sheet": {
+      "main": [
+        [
+          {
+            "node": "Prepare 86d Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare 86d Update": {
+      "main": [
+        [
+          {
+            "node": "Validation Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation Failed?": {
+      "main": [
+        [
+          {
+            "node": "Format Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Menu Sheet Availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Menu Sheet Availability": {
+      "main": [
+        [
+          {
+            "node": "Format Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Success Response": {
+      "main": [
+        [
+          {
+            "node": "Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Response": {
+      "main": [
+        [
+          {
+            "node": "Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aff4f47b-41f1-4344-ba2e-0e15422c80bc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d6dfd05d6207bbac8c5211cfd87b46517ab1f398928d2a1c6e210da2a111a0a"
+  },
+  "nodeGroups": [],
+  "id": "eAaaFnj5EGa2Vpt7",
+  "tags": []
+}

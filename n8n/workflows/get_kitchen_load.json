@@ -1,0 +1,100 @@
+{
+  "name": "get_kitchen_load",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -144,
+        -112
+      ],
+      "id": "c35f9c01-342a-4ba8-8933-fa13750465cc",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY",
+          "mode": "list",
+          "cachedResultName": "Restaurant_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1728143225,
+          "mode": "list",
+          "cachedResultName": "KitchenQueue",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muRVEt9g0JE8-Eo8aI0ApIOtNBqM8LR3Mhcq9hcsrXY/edit#gid=1728143225"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        80,
+        -112
+      ],
+      "id": "e8d2c0c7-a2fe-439e-ba9c-03c7fa1a5a7c",
+      "name": "Read KitchenQueue Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T1Jyk4KY4mbjaiwB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "try {\n  const rows = $items('Read KitchenQueue Sheet');\n  let pendingCount = 0;\n\n  if (rows && rows.length > 0) {\n    rows.forEach(r => {\n      const status = String(r.json.status || '').toLowerCase().trim();\n      if (status === 'queued' || status === 'in_prep') {\n        pendingCount++;\n      }\n    });\n  }\n\n  const basePrepMins = 15;\n  const perOrderMins = 5;\n  const estimatedEtaMins = basePrepMins + (pendingCount * perOrderMins);\n\n  return [{ json: {\n    isError: false,\n    pending_orders_count: pendingCount,\n    estimated_eta_mins: estimatedEtaMins,\n    message: `Kitchen currently has ${pendingCount} pending order(s). Estimated prep time is ${estimatedEtaMins} minutes.`\n  } }];\n} catch (err) {\n  return [{ json: { isError: true, error: \"kitchen_load_exception\", message: err.message } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -112
+      ],
+      "id": "8cea2813-5acc-4c4e-b61b-27c1506e87c6",
+      "name": "Compute Kitchen ETA"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Read KitchenQueue Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read KitchenQueue Sheet": {
+      "main": [
+        [
+          {
+            "node": "Compute Kitchen ETA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7fe6bb70-21ec-46c3-ada5-050066b12e94",
+  "meta": {
+    "instanceId": "0f628c99fcb1a71a4b9a9f5454800383ed4b5c26785524e9d2e857842f9c0fc0"
+  },
+  "id": "ccssoJeKRp3O1A1Q",
+  "tags": []
+}

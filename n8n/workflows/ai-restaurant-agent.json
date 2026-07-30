@@ -1,0 +1,375 @@
+{
+  "name": "ai-restaurant-agent",
+  "nodes": [
+    {
+      "parameters": {
+        "description": "Fetch available menu items from Google Sheets filtered by available=TRUE and optional category/language.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ovLuJpQ7TTkTLvsI",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ovLuJpQ7TTkTLvsI",
+          "cachedResultName": "get_menu"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "language": "={{ $fromAI('language', 'Language code en or ur', 'string', 'en') }}",
+            "category": "={{ $fromAI('category', 'Menu category filter e.g. Burgers', 'string', '') }}"
+          },
+          "matchingColumns": [
+            "language",
+            "category"
+          ],
+          "schema": [
+            {
+              "id": "language",
+              "displayName": "language",
+              "type": "string",
+              "required": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "type": "string",
+              "required": false
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        -48
+      ],
+      "id": "365dc8fd-7f70-4d6a-8547-0cac656a4ba4",
+      "name": "get_menu"
+    },
+    {
+      "parameters": {
+        "description": "Calculates order subtotal and total by looking up authoritative item prices from the Menu sheet.",
+        "workflowId": {
+          "__rl": true,
+          "value": "Cg8l7bBvyM31Y1Gp",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Cg8l7bBvyM31Y1Gp",
+          "cachedResultName": "calculate_total"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "items_json": "={{ $fromAI('items_json', 'JSON string array of items e.g. [{\"item_id\":\"BURG-01\",\"qty\":2}]', 'string') }}"
+          },
+          "matchingColumns": [
+            "items_json"
+          ],
+          "schema": [
+            {
+              "id": "items_json",
+              "displayName": "items_json",
+              "type": "string",
+              "required": true
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        48
+      ],
+      "id": "aebedff6-c1b9-44a5-ab20-fd968a91a080",
+      "name": "calculate_total"
+    },
+    {
+      "parameters": {
+        "description": "Generates a clear confirmation summary string for Sara to repeat back to the caller before committing.",
+        "workflowId": {
+          "__rl": true,
+          "value": "LFoUA9PLchxKk0SA",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/LFoUA9PLchxKk0SA",
+          "cachedResultName": "confirm_order"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "items_summary": "={{ $fromAI('items_summary', 'Summary of ordered items', 'string') }}",
+            "total": "={{ $fromAI('total', 'Total order amount', 'string') }}",
+            "currency": "={{ $fromAI('currency', 'Currency code', 'string', 'PKR') }}"
+          },
+          "matchingColumns": [
+            "items_summary",
+            "total",
+            "currency"
+          ],
+          "schema": [
+            {
+              "id": "items_summary",
+              "displayName": "items_summary",
+              "type": "string",
+              "required": true
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "type": "string",
+              "required": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "type": "string",
+              "required": false
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        128
+      ],
+      "id": "44eb3c88-1644-40e8-a141-ac8a1df04e54",
+      "name": "confirm_order"
+    },
+    {
+      "parameters": {
+        "description": "Logs confirmed order to Google Sheets Orders and KitchenQueue tabs.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ePLfNjsidZtcJ29X",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ePLfNjsidZtcJ29X",
+          "cachedResultName": "place_order"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "channel": "={{ $fromAI('channel', 'Ordering channel', 'string', 'voice_en') }}",
+            "customer_ref": "={{ $fromAI('customer_ref', 'Customer phone number', 'string') }}",
+            "items_json": "={{ $fromAI('items_json', 'JSON string of ordered items', 'string') }}",
+            "total": "={{ $fromAI('total', 'Total order amount', 'string') }}"
+          },
+          "matchingColumns": [
+            "channel",
+            "customer_ref",
+            "items_json",
+            "total"
+          ],
+          "schema": [
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "type": "string",
+              "required": false
+            },
+            {
+              "id": "customer_ref",
+              "displayName": "customer_ref",
+              "type": "string",
+              "required": true
+            },
+            {
+              "id": "items_json",
+              "displayName": "items_json",
+              "type": "string",
+              "required": true
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "type": "string",
+              "required": true
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        144
+      ],
+      "id": "3e089967-4827-4204-943e-4f4feffa5169",
+      "name": "place_order"
+    },
+    {
+      "parameters": {
+        "path": "66dbbb5a-9561-4185-9189-516b193cba03"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -240
+      ],
+      "id": "e5882776-1bff-495a-9f33-7b643753edee",
+      "name": "MCP Server Trigger1",
+      "webhookId": "66dbbb5a-9561-4185-9189-516b193cba03"
+    },
+    {
+      "parameters": {
+        "description": "Get the restaurant's current kitchen workload and estimated wait time. Use this whenever a caller asks how long their order will take, how busy the kitchen is, or before quoting a wait time on a new order. Takes no input parameters. Returns pending_orders_count (number of orders currently queued or in prep) and estimated_eta_mins (estimated prep time in minutes for a new order placed now).",
+        "workflowId": {
+          "__rl": true,
+          "value": "ljC51jG6wNIKRo6R",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ljC51jG6wNIKRo6R",
+          "cachedResultName": "get_kitchen_load"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -64
+      ],
+      "id": "a9370ad7-5a75-4fee-8ab5-71b7b6858819",
+      "name": "get_kitchen_load"
+    },
+    {
+      "parameters": {
+        "description": "Mark a menu item as available or unavailable (\"86'd\") in real time. Use this when staff or the system needs to take an item off the menu (e.g. kitchen ran out of stock) or restore it once it's back. This immediately affects what get_menu returns and what calculate_total will accept across all channels. Requires item_id (the exact menu item ID, e.g. \"BEV-01\") and is_active (the string \"TRUE\" to make it available again, or \"FALSE\" to mark it out of stock). Returns confirmation of the item's new availability status, or an error if the item_id doesn't exist.",
+        "workflowId": {
+          "__rl": true,
+          "value": "eAaaFnj5EGa2Vpt7",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/eAaaFnj5EGa2Vpt7",
+          "cachedResultName": "mark_item_86d"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "item_id",
+              "displayName": "item_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "is_active",
+              "displayName": "is_active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        64
+      ],
+      "id": "701f37b5-5b83-496a-b6a9-63b668f86808",
+      "name": "mark_item_86d"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "get_menu": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculate_total": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "confirm_order": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "place_order": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_kitchen_load": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mark_item_86d": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "cb3354a4-c871-4d13-b078-c13193bc8a30",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d6dfd05d6207bbac8c5211cfd87b46517ab1f398928d2a1c6e210da2a111a0a"
+  },
+  "nodeGroups": [],
+  "id": "sPAaNWVAZOHMoyIM",
+  "tags": []
+}
